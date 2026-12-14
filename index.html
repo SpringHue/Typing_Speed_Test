@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A simple typing speed test to improve your typing accuracy and speed.">
+
+    <title>Typing Speed Test</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">⌨</span>
+            <h1>Typing<span>Test</span></h1>
+        </div>
+
+        <p class="tagline">Test your speed. Improve your accuracy.</p>
+    </header>
+
+    <main class="container">
+
+        <section class="test-settings">
+            <div class="mode-selector">
+                <button class="mode-btn active" data-time="15">15s</button>
+                <button class="mode-btn" data-time="30">30s</button>
+                <button class="mode-btn" data-time="60">60s</button>
+            </div>
+
+            <button class="restart-btn" id="restart-btn">
+                ↻ Restart
+            </button>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <span class="stat-label">TIME</span>
+                <span class="stat-value" id="timer">15</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">WPM</span>
+                <span class="stat-value" id="wpm">0</span>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-label">ACCURACY</span>
+                <span class="stat-value" id="accuracy">100%</span>
+            </div>
+        </section>
+
+        <section class="typing-section">
+
+            <div class="typing-heading">
+                <span>START TYPING</span>
+                <span class="typing-hint">Focus on accuracy first.</span>
+            </div>
+
+            <div class="passage" id="passage"></div>
+
+            <textarea
+                id="typing-input"
+                class="typing-input"
+                placeholder="Click here and start typing..."
+                aria-label="Type the displayed passage here"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+            ></textarea>
+
+            <p class="typing-status" id="typing-status" aria-live="polite">
+                Start typing to begin the test.
+            </p>
+
+
+        </section>
+
+        <footer class="footer">
+            <p>Built with HTML, CSS & JavaScript</p>
+            <p>Keep practicing. Keep improving.</p>
+        </footer>
+
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
