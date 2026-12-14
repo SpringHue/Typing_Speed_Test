@@ -1,0 +1,268 @@
+
+:root {
+    --background: #323437;
+    --surface: #2c2e31;
+    --text: #d1d0c5;
+    --muted: #646669;
+    --accent: #e2b714;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 30px 20px;
+}
+
+.header {
+    max-width: 1000px;
+    margin: 30px auto 80px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    font-size: 32px;
+    color: var(--accent);
+}
+
+.logo h1 {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.logo h1 span {
+    color: var(--accent);
+}
+
+.tagline {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.test-settings {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.mode-selector {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+.mode-btn,
+.restart-btn {
+    background: var(--surface);
+    color: var(--muted);
+    padding: 10px 18px;
+    border-radius: 6px;
+    transition: 0.2s ease;
+}
+
+.mode-btn:hover,
+.restart-btn:hover {
+    color: var(--white);
+}
+
+.mode-btn.active {
+    color: var(--accent);
+    background: #414347;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 45px;
+}
+
+.stat-card {
+    background: var(--surface);
+    padding: 22px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.stat-value {
+    color: var(--accent);
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.typing-section {
+    background: var(--surface);
+    padding: 30px;
+    border-radius: 10px;
+}
+
+.typing-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 25px;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.typing-hint {
+    color: var(--muted);
+    letter-spacing: 0;
+}
+
+.passage {
+    color: #a0a0a0;
+    font-size: 25px;
+    line-height: 1.9;
+    word-spacing: 5px;
+}
+
+.typing-input {
+    width: 100%;
+    min-height: 100px;
+    margin-top: 30px;
+    padding: 15px;
+    resize: vertical;
+    border: 1px solid #414347;
+    border-radius: 6px;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+}
+
+.typing-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.footer {
+    margin-top: 70px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 2;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 20px 15px;
+    }
+
+    .header {
+        margin-bottom: 50px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 14px 10px;
+    }
+
+    .stat-value {
+        font-size: 24px;
+    }
+
+    .passage {
+        font-size: 19px;
+    }
+
+    .typing-section {
+        padding: 20px;
+    }
+
+    .typing-heading {
+        flex-direction: column;
+    }
+}
+
+
+/* Character feedback */
+
+.char {
+    color: #646669;
+    position: relative;
+}
+
+.char.correct {
+    color: #d1d0c5;
+}
+
+.char.incorrect {
+    color: #ca4754;
+    background: rgba(202, 71, 84, 0.15);
+    border-radius: 2px;
+}
+
+.char.current {
+    border-left: 2px solid var(--accent);
+    animation: cursor-blink 1s infinite;
+}
+
+@keyframes cursor-blink {
+    50% {
+        border-color: transparent;
+    }
+}
+
+/* Typing input */
+
+.typing-input {
+    display: block;
+    width: 100%;
+    min-height: 100px;
+    margin-top: 30px;
+    resize: vertical;
+    outline: none;
+    border: 1px solid #414347;
+    transition: border-color 0.2s ease;
+}
+
+.typing-input:focus {
+    border-color: var(--accent);
+}
+
+.typing-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.typing-status {
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 13px;
+}
