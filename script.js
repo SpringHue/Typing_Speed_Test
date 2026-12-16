@@ -4,6 +4,8 @@ const SAMPLE_PASSAGE =
 const passageEl = document.getElementById("passage");
 const typingInput = document.getElementById("typing-input");
 const restartBtn = document.getElementById("restart-btn");
+const timerEl = document.getElementById("timer");
+const modeButtons = document.querySelectorAll(".mode-btn");
 
 const testView = document.getElementById("test-view");
 const resultsView = document.getElementById("results-view");
@@ -12,6 +14,11 @@ const navResultsBtn = document.getElementById("nav-results-btn");
 const newTestBtn = document.getElementById("new-test-btn");
 
 let charSpans = [];
+let selectedDuration = 30;
+let timeLeft = selectedDuration;
+let timerId = null;
+let isTestRunning = false;
+let isTestFinished = false;
 
 function showView(viewName) {
   const isTest = viewName === "test";
@@ -21,7 +28,7 @@ function showView(viewName) {
   navTestBtn.classList.toggle("active", isTest);
   navResultsBtn.classList.toggle("active", !isTest);
 
-  if (isTest) {
+  if (isTest && !isTestFinished) {
     typingInput.focus();
   }
 }
@@ -43,7 +50,39 @@ function renderPassage(text) {
   }
 }
 
+function startTimer() {
+  if (timerId !== null) return;
+
+  isTestRunning = true;
+  timerId = setInterval(() => {
+    timeLeft -= 1;
+    timerEl.textContent = `${timeLeft}s`;
+
+    if (timeLeft <= 0) {
+      finishTest();
+    }
+  }, 1000);
+}
+
+function finishTest() {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+
+  isTestRunning = false;
+  isTestFinished = true;
+  typingInput.disabled = true;
+  showView("results");
+}
+
 function updateTypingFeedback() {
+  if (isTestFinished) return;
+
+  if (!isTestRunning && typingInput.value.length > 0) {
+    startTimer();
+  }
+
   if (typingInput.value.length > charSpans.length) {
     typingInput.value = typingInput.value.slice(0, charSpans.length);
   }
@@ -64,12 +103,35 @@ function updateTypingFeedback() {
       span.classList.add("current");
     }
   }
+
+  if (typed.length === charSpans.length) {
+    finishTest();
+  }
 }
 
-function resetPassage() {
+function resetTest() {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+
+  isTestRunning = false;
+  isTestFinished = false;
+  timeLeft = selectedDuration;
+  timerEl.textContent = `${timeLeft}s`;
+
+  typingInput.disabled = false;
   typingInput.value = "";
   renderPassage(SAMPLE_PASSAGE);
   typingInput.focus();
+}
+
+function selectMode(clickedBtn) {
+  modeButtons.forEach((btn) => btn.classList.remove("active"));
+  clickedBtn.classList.add("active");
+
+  selectedDuration = Number(clickedBtn.dataset.time);
+  resetTest();
 }
 
 // Block pasting into the typing input
@@ -77,17 +139,20 @@ typingInput.addEventListener("paste", (event) => {
   event.preventDefault();
 });
 
-// Sync visual feedback whenever the input changes
+// Sync visual feedback and start timer on first input
 typingInput.addEventListener("input", updateTypingFeedback);
 
-// Reset passage on Restart button click
-restartBtn.addEventListener("click", resetPassage);
+// Mode selection (15s, 30s, 60s)
+modeButtons.forEach((btn) => {
+  btn.addEventListener("click", () => selectMode(btn));
+});
 
-// View switching
+// Restart and view switching
+restartBtn.addEventListener("click", resetTest);
 navTestBtn.addEventListener("click", () => showView("test"));
 navResultsBtn.addEventListener("click", () => showView("results"));
 newTestBtn.addEventListener("click", () => {
-  resetPassage();
+  resetTest();
   showView("test");
 });
 
