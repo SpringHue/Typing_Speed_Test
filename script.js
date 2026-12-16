@@ -5,7 +5,26 @@ const passageEl = document.getElementById("passage");
 const typingInput = document.getElementById("typing-input");
 const restartBtn = document.getElementById("restart-btn");
 
+const testView = document.getElementById("test-view");
+const resultsView = document.getElementById("results-view");
+const navTestBtn = document.getElementById("nav-test-btn");
+const navResultsBtn = document.getElementById("nav-results-btn");
+const newTestBtn = document.getElementById("new-test-btn");
+
 let charSpans = [];
+
+function showView(viewName) {
+  const isTest = viewName === "test";
+
+  testView.classList.toggle("hidden", !isTest);
+  resultsView.classList.toggle("hidden", isTest);
+  navTestBtn.classList.toggle("active", isTest);
+  navResultsBtn.classList.toggle("active", !isTest);
+
+  if (isTest) {
+    typingInput.focus();
+  }
+}
 
 function renderPassage(text) {
   passageEl.innerHTML = "";
@@ -63,6 +82,14 @@ typingInput.addEventListener("input", updateTypingFeedback);
 
 // Reset passage on Restart button click
 restartBtn.addEventListener("click", resetPassage);
+
+// View switching
+navTestBtn.addEventListener("click", () => showView("test"));
+navResultsBtn.addEventListener("click", () => showView("results"));
+newTestBtn.addEventListener("click", () => {
+  resetPassage();
+  showView("test");
+});
 
 // Initialize on page load
 renderPassage(SAMPLE_PASSAGE);

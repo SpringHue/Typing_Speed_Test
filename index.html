@@ -11,75 +11,85 @@
   <header class="app-header">
     <h1>Typing Speed Test</h1>
     <p class="subtitle">Test your speed and accuracy</p>
+    <nav class="view-nav" aria-label="View navigation">
+      <button type="button" id="nav-test-btn" class="nav-btn active">Test</button>
+      <button type="button" id="nav-results-btn" class="nav-btn">Results</button>
+    </nav>
   </header>
 
   <main class="container">
-    <!-- Mode Selector & Timer -->
-    <section class="controls" aria-label="Test controls">
-      <div class="mode-selector">
-        <button type="button" class="mode-btn" data-time="15">15s</button>
-        <button type="button" class="mode-btn active" data-time="30">30s</button>
-        <button type="button" class="mode-btn" data-time="60">60s</button>
-      </div>
-      <div id="timer" class="timer">30s</div>
-    </section>
+    <!-- Test View -->
+    <div id="test-view" class="view">
+      <section class="controls" aria-label="Test controls">
+        <div class="mode-selector">
+          <button type="button" class="mode-btn" data-time="15">15s</button>
+          <button type="button" class="mode-btn active" data-time="30">30s</button>
+          <button type="button" class="mode-btn" data-time="60">60s</button>
+        </div>
+        <div id="timer" class="timer">30s</div>
+      </section>
 
-    <!-- Passage Display & Typing Input -->
-    <section class="typing-area" aria-label="Typing area">
-      <div id="passage" class="passage">
-        The quick brown fox jumps over the lazy dog while practicing clean and steady typing rhythm.
-      </div>
-      <input
-        type="text"
-        id="typing-input"
-        class="typing-input"
-        placeholder="Start typing here..."
-        autocomplete="off"
-        autocapitalize="off"
-        autocorrect="off"
-        spellcheck="false"
-      />
+      <section class="typing-area" aria-label="Typing area">
+        <div id="passage" class="passage">
+          The quick brown fox jumps over the lazy dog while practicing clean and steady typing rhythm.
+        </div>
+        <input
+          type="text"
+          id="typing-input"
+          class="typing-input"
+          placeholder="Start typing here..."
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <div class="actions">
+          <button type="button" id="restart-btn" class="restart-btn">Restart</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Results View -->
+    <div id="results-view" class="view hidden">
+      <section id="results" class="results" aria-label="Test results">
+        <h2>Results</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">WPM</span>
+            <span id="wpm" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Accuracy</span>
+            <span id="accuracy" class="stat-value">0%</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Correct</span>
+            <span id="correct-chars" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Incorrect</span>
+            <span id="incorrect-chars" class="stat-value">0</span>
+          </div>
+        </div>
+        <p class="mistyped-summary">
+          Most mistyped keys: <span id="mistyped-keys">—</span>
+        </p>
+      </section>
+
+      <section id="history" class="history" aria-label="Past results">
+        <div class="history-header">
+          <h2>Past Results</h2>
+          <button type="button" id="clear-history-btn" class="clear-btn">Clear History</button>
+        </div>
+        <ul id="history-list" class="history-list">
+          <li class="history-empty">No tests completed yet.</li>
+        </ul>
+      </section>
+
       <div class="actions">
-        <button type="button" id="restart-btn" class="restart-btn">Restart</button>
+        <button type="button" id="new-test-btn" class="restart-btn">New Test</button>
       </div>
-    </section>
-
-    <!-- End-of-Test Results -->
-    <section id="results" class="results" aria-label="Test results">
-      <h2>Results</h2>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-label">WPM</span>
-          <span id="wpm" class="stat-value">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Accuracy</span>
-          <span id="accuracy" class="stat-value">0%</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Correct</span>
-          <span id="correct-chars" class="stat-value">0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Incorrect</span>
-          <span id="incorrect-chars" class="stat-value">0</span>
-        </div>
-      </div>
-      <p class="mistyped-summary">
-        Most mistyped keys: <span id="mistyped-keys">—</span>
-      </p>
-    </section>
-
-    <!-- Historical Performance -->
-    <section id="history" class="history" aria-label="Past results">
-      <div class="history-header">
-        <h2>Past Results</h2>
-        <button type="button" id="clear-history-btn" class="clear-btn">Clear History</button>
-      </div>
-      <ul id="history-list" class="history-list">
-        <li class="history-empty">No tests completed yet.</li>
-      </ul>
-    </section>
+    </div>
   </main>
 </body>
 </html>
