@@ -13,12 +13,22 @@ const navTestBtn = document.getElementById("nav-test-btn");
 const navResultsBtn = document.getElementById("nav-results-btn");
 const newTestBtn = document.getElementById("new-test-btn");
 
+const wpmEl = document.getElementById("wpm");
+const accuracyEl = document.getElementById("accuracy");
+const correctCharsEl = document.getElementById("correct-chars");
+const incorrectCharsEl = document.getElementById("incorrect-chars");
+
 let charSpans = [];
 let selectedDuration = 30;
 let timeLeft = selectedDuration;
 let timerId = null;
 let isTestRunning = false;
 let isTestFinished = false;
+
+let startTime = null;
+let previousTypedLength = 0;
+let totalKeystrokes = 0;
+let correctKeystrokes = 0;
 
 function showView(viewName) {
   const isTest = viewName === "test";
@@ -54,6 +64,8 @@ function startTimer() {
   if (timerId !== null) return;
 
   isTestRunning = true;
+  startTime = Date.now();
+
   timerId = setInterval(() => {
     timeLeft -= 1;
     timerEl.textContent = `${timeLeft}s`;
@@ -62,6 +74,35 @@ function startTimer() {
       finishTest();
     }
   }, 1000);
+}
+
+function calculateResults() {
+  let correctChars = 0;
+  let incorrectChars = 0;
+
+  for (const span of charSpans) {
+    if (span.classList.contains("correct")) {
+      correctChars += 1;
+    } else if (span.classList.contains("incorrect")) {
+      incorrectChars += 1;
+    }
+  }
+
+  const elapsedMinutes =
+    timeLeft <= 0
+      ? selectedDuration / 60
+      : Math.max((Date.now() - startTime) / 60000, 1 / 60);
+
+  const wpm = Math.round(correctChars / 5 / elapsedMinutes);
+  const accuracy =
+    totalKeystrokes > 0
+      ? Math.round((correctKeystrokes / totalKeystrokes) * 100)
+      : 0;
+
+  wpmEl.textContent = wpm;
+  accuracyEl.textContent = `${accuracy}%`;
+  correctCharsEl.textContent = correctChars;
+  incorrectCharsEl.textContent = incorrectChars;
 }
 
 function finishTest() {
@@ -73,6 +114,8 @@ function finishTest() {
   isTestRunning = false;
   isTestFinished = true;
   typingInput.disabled = true;
+
+  calculateResults();
   showView("results");
 }
 
@@ -88,6 +131,16 @@ function updateTypingFeedback() {
   }
 
   const typed = typingInput.value;
+
+  if (typed.length > previousTypedLength) {
+    for (let i = previousTypedLength; i < typed.length; i++) {
+      totalKeystrokes += 1;
+      if (typed[i] === charSpans[i].textContent) {
+        correctKeystrokes += 1;
+      }
+    }
+  }
+  previousTypedLength = typed.length;
 
   for (let i = 0; i < charSpans.length; i++) {
     const span = charSpans[i];
@@ -117,8 +170,18 @@ function resetTest() {
 
   isTestRunning = false;
   isTestFinished = false;
+  startTime = null;
+  previousTypedLength = 0;
+  totalKeystrokes = 0;
+  correctKeystrokes = 0;
+
   timeLeft = selectedDuration;
   timerEl.textContent = `${timeLeft}s`;
+
+  wpmEl.textContent = "0";
+  accuracyEl.textContent = "0%";
+  correctCharsEl.textContent = "0";
+  incorrectCharsEl.textContent = "0";
 
   typingInput.disabled = false;
   typingInput.value = "";
