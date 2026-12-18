@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KeyForge — Speed & Precision Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-mark">&gt;_</span>
+      <div>
+        <h1>KeyForge</h1>
+        <p class="tagline">Speed &amp; Precision Lab</p>
+      </div>
+    </div>
+
+    <nav class="mode-nav">
+      <button class="mode-tab active" data-mode="timed" type="button">Timed Sprint</button>
+      <button class="mode-tab" data-mode="practice" type="button">Weak-Key Drill</button>
+      <button class="mode-tab" data-mode="race" type="button">2P Duel</button>
+    </nav>
+
+    <button id="theme-btn" type="button">Light Mode</button>
+  </header>
+
+  <main class="workspace">
+    <div class="left-column">
+      <section class="arena">
+        <div class="arena-top">
+          <div class="left-controls">
+            <div id="time-options" class="time-pills">
+              <button class="time-tab active" data-time="15" type="button">15s</button>
+              <button class="time-tab" data-time="30" type="button">30s</button>
+              <button class="time-tab" data-time="60" type="button">60s</button>
+            </div>
+
+            <select id="lang-select" class="lang-select" aria-label="Language mode">
+              <option value="english">English</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="code">Code (C++/JS)</option>
+            </select>
+          </div>
+
+          <div class="live-metrics">
+            <div class="metric">
+              <span class="metric-num" id="timer">15</span>
+              <span class="metric-label" id="timer-label">sec</span>
+            </div>
+            <div class="metric">
+              <span class="metric-num" id="live-wpm">0</span>
+              <span class="metric-label">wpm</span>
+            </div>
+            <div class="metric">
+              <span class="metric-num" id="live-acc">100%</span>
+              <span class="metric-label">acc</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div id="race-hud" class="race-hud hidden">
+          <div class="racer">
+            <span class="racer-tag" id="turn-name">Active: Player 1</span>
+            <span id="p1-status">P1: waiting</span>
+          </div>
+          <div class="racer">
+            <span id="p2-status">P2: waiting</span>
+          </div>
+        </div>
+
+        <div id="typing-area" class="typing-area" tabindex="0">
+          <p class="focus-note" id="focus-note">Click here or start typing...</p>
+          <div id="text-display" class="text-display">
+            <span class="char correct">t</span><span class="char correct">h</span><span class="char correct">e</span><span class="char"> </span><span class="char correct">q</span><span class="char wrong">u</span><span class="char current">i</span><span class="char">c</span><span class="char">k</span><span class="char"> </span><span class="char">b</span><span class="char">r</span><span class="char">o</span><span class="char">w</span><span class="char">n</span><span class="char"> </span><span class="char">f</span><span class="char">o</span><span class="char">x</span><span class="char"> </span><span class="char">j</span><span class="char">u</span><span class="char">m</span><span class="char">p</span><span class="char">s</span><span class="char"> </span><span class="char">o</span><span class="char">v</span><span class="char">e</span><span class="char">r</span><span class="char"> </span><span class="char">t</span><span class="char">h</span><span class="char">e</span><span class="char"> </span><span class="char">l</span><span class="char">a</span><span class="char">z</span><span class="char">y</span><span class="char"> </span><span class="char">d</span><span class="char">o</span><span class="char">g</span>
+          </div>
+        </div>
+
+        <div class="arena-footer">
+          <div class="actions">
+            <button id="restart-btn" type="button">New Passage</button>
+            <button id="finish-btn" class="hidden" type="button">End Drill</button>
+          </div>
+          <span class="shortcut">Tab + Enter to reset</span>
+        </div>
+      </section>
+
+      <div class="side-block tip-panel">
+        <div class="tip-header">
+          <h2>Speed Tip</h2>
+          <button id="next-tip-btn" class="tip-btn" type="button">Next Tip</button>
+        </div>
+        <p id="tip-text" class="tip-text">Keep your index fingers anchored on F and J; avoid looking down at the keyboard.</p>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="side-block">
+        <h2>Session Summary</h2>
+        <div class="summary-row">
+          <span>Final Speed</span>
+          <strong id="wpm">0 WPM</strong>
+        </div>
+        <div class="summary-row">
+          <span>Accuracy</span>
+          <strong id="accuracy">0%</strong>
+        </div>
+        <div class="summary-row">
+          <span>Personal Best</span>
+          <strong id="best-wpm">0 WPM</strong>
+        </div>
+      </div>
+
+      <div class="side-block">
+        <h2>Problem Keys</h2>
+        <div id="missed-keys" class="key-list">
+          <span class="keycap">u</span>
+          <span class="keycap">r</span>
+          <span class="keycap">e</span>
+        </div>
+      </div>
+
+      <div class="side-block">
+        <h2>Speed Trend</h2>
+        <div class="chart-box">
+          <canvas id="history-chart"></canvas>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
