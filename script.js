@@ -1,7 +1,14 @@
-const SAMPLE_PASSAGE =
-  "The quick brown fox jumps over the lazy dog while practicing clean and steady typing rhythm.";
+const PASSAGES = [
+  "The quick brown fox jumps over the lazy dog while practicing clean and steady typing rhythm. Focus on accuracy first, because building reliable muscle memory always leads to faster speed over time without adding unnecessary tension to your hands. When you rush past mistakes, your brain learns inconsistent patterns that slow you down later. Keep your shoulders relaxed, rest your wrists lightly, and let your eyes move slightly ahead of your fingers. Reading whole words instead of isolated letters allows transitions across spaces and common pairs to feel natural, smooth, and almost effortless even under a ticking clock.",
+  "Good software is rarely written in a single pass. Engineers break complex problems into small, testable pieces, verify each assumption early, and keep their code readable so future changes stay simple and predictable for everyone on the team. Clear naming often removes the need for lengthy comments, because a function called calculateResults immediately tells the next reader what it does. Version control protects your progress by letting you isolate each feature on its own branch, review diffs carefully before committing, and roll back cleanly whenever an experiment does not turn out as planned.",
+  "Consistent daily practice beats occasional marathons when learning any technical skill. Even ten focused minutes at the keyboard can sharpen your timing, reduce careless mistakes on punctuation, and help you stay calm when the timer begins counting down. Track your progress honestly across multiple sessions rather than judging yourself on one lucky run or one frustrating typo. Over a few weeks, steady effort compounds in ways that surprise almost everyone. The keys that once forced you to glance down slowly become automatic, freeing your attention for the actual ideas you want to write.",
+  "Data structures and algorithms shape how efficiently a program uses both time and memory. Choosing the right container, such as a hash map instead of a linear scan, can turn a sluggish solution into something that responds almost instantaneously. Reading constraints carefully reveals whether a simple loop will time out or whether sorting, binary search, or dynamic programming is needed to stay within the limit. Drawing a quick example on paper exposes edge cases like empty inputs, duplicate values, or off-by-one boundaries that are easy to miss while typing rapidly in a contest or interview.",
+  "Modern web browsers are remarkably capable platforms that combine layout, styling, and interactivity without requiring a backend server for simple tools. HTML defines the structure of a page like a tree of nodes, CSS controls how those nodes look and adapt across different screen sizes, and JavaScript brings everything to life by responding to user events and updating the document dynamically. Understanding how these three layers interact from scratch gives you a strong mental model before you ever reach for heavier frameworks, build pipelines, or external libraries in larger projects.",
+  "Clear communication matters just as much as writing working code when collaborating with other developers. Writing concise commit messages, explaining why a change is needed rather than just what changed, and asking focused questions when blocked all save hours of confusion across a team. During debugging, resist the urge to change three things at once and hope the error disappears. Instead, read the full error message, isolate the exact line where state diverges from your expectations, test the smallest possible fix, and verify the behavior on realistic edge cases before moving forward."
+];
 
 const passageEl = document.getElementById("passage");
+const typingArea = document.querySelector(".typing-area");
 const typingInput = document.getElementById("typing-input");
 const restartBtn = document.getElementById("restart-btn");
 const timerEl = document.getElementById("timer");
@@ -18,17 +25,25 @@ const accuracyEl = document.getElementById("accuracy");
 const correctCharsEl = document.getElementById("correct-chars");
 const incorrectCharsEl = document.getElementById("incorrect-chars");
 
-let charSpans = [];
+let words = [];
+let wordEls = [];
+let wordInputs = [];
+let currentWordIndex = 0;
+
 let selectedDuration = 30;
 let timeLeft = selectedDuration;
 let timerId = null;
 let isTestRunning = false;
+let isPaused = false;
 let isTestFinished = false;
 
 let startTime = null;
+let accumulatedElapsedMs = 0;
 let previousTypedLength = 0;
 let totalKeystrokes = 0;
 let correctKeystrokes = 0;
+let lastPassageIndex = -1;
+let currentPassage = "";
 
 function showView(viewName) {
   const isTest = viewName === "test";
@@ -43,28 +58,100 @@ function showView(viewName) {
   }
 }
 
-function renderPassage(text) {
-  passageEl.innerHTML = "";
-  charSpans = [];
-
-  for (const char of text) {
-    const span = document.createElement("span");
-    span.classList.add("char");
-    span.textContent = char;
-    passageEl.appendChild(span);
-    charSpans.push(span);
+function getRandomPassage() {
+  if (PASSAGES.length === 1) {
+    lastPassageIndex = 0;
+    return PASSAGES[0];
   }
 
-  if (charSpans.length > 0) {
-    charSpans[0].classList.add("current");
+  let randomIndex;
+  do {
+    randomIndex = Math.floor(Math.random() * PASSAGES.length);
+  } while (randomIndex === lastPassageIndex);
+
+  lastPassageIndex = randomIndex;
+  return PASSAGES[randomIndex];
+}
+
+function renderPassage(text) {
+  passageEl.innerHTML = "";
+  words = text.split(" ");
+  wordEls = [];
+  wordInputs = new Array(words.length).fill("");
+  currentWordIndex = 0;
+
+  for (let i = 0; i < words.length; i++) {
+    const wordEl = document.createElement("span");
+    wordEl.classList.add("word");
+    passageEl.appendChild(wordEl);
+    wordEls.push(wordEl);
+    renderWord(i);
+  }
+}
+
+function renderWord(index) {
+  const wordEl = wordEls[index];
+  const target = words[index];
+  const typed = wordInputs[index] || "";
+  const isActive = index === currentWordIndex && !isTestFinished;
+
+  wordEl.innerHTML = "";
+
+  for (let i = 0; i < target.length; i++) {
+    const span = document.createElement("span");
+    span.classList.add("char");
+    span.textContent = target[i];
+
+    if (i < typed.length) {
+      if (typed[i] === target[i]) {
+        span.classList.add("correct");
+      } else {
+        span.classList.add("incorrect");
+      }
+    } else if (isActive && i === typed.length) {
+      span.classList.add("current");
+    }
+
+    wordEl.appendChild(span);
+  }
+
+  // Extra letters typed beyond the target word length
+  for (let i = target.length; i < typed.length; i++) {
+    const span = document.createElement("span");
+    span.classList.add("char", "extra");
+    span.textContent = typed[i];
+    wordEl.appendChild(span);
+  }
+
+  // Show cyan underline in the space gap once word length is reached
+  if (isActive && typed.length >= target.length) {
+    const spaceCursor = document.createElement("span");
+    spaceCursor.classList.add("char", "space-cursor");
+    wordEl.appendChild(spaceCursor);
+  }
+}
+
+function scrollToCurrentWord() {
+  const currentWordEl = wordEls[currentWordIndex];
+  if (!currentWordEl) return;
+
+  const lineHeight = parseFloat(getComputedStyle(passageEl).lineHeight);
+  const targetTop = currentWordEl.offsetTop;
+
+  if (targetTop > lineHeight * 1.5) {
+    passageEl.scrollTop = targetTop - lineHeight;
+  } else {
+    passageEl.scrollTop = 0;
   }
 }
 
 function startTimer() {
-  if (timerId !== null) return;
+  if (timerId !== null || isTestFinished) return;
 
   isTestRunning = true;
+  isPaused = false;
   startTime = Date.now();
+  typingArea.classList.remove("paused");
 
   timerId = setInterval(() => {
     timeLeft -= 1;
@@ -76,22 +163,51 @@ function startTimer() {
   }, 1000);
 }
 
+function pauseTimer() {
+  if (!isTestRunning || isPaused || isTestFinished) return;
+
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+
+  accumulatedElapsedMs += Date.now() - startTime;
+  startTime = null;
+  isPaused = true;
+  typingArea.classList.add("paused");
+}
+
 function calculateResults() {
   let correctChars = 0;
   let incorrectChars = 0;
 
-  for (const span of charSpans) {
-    if (span.classList.contains("correct")) {
-      correctChars += 1;
-    } else if (span.classList.contains("incorrect")) {
-      incorrectChars += 1;
+  for (let i = 0; i <= currentWordIndex && i < words.length; i++) {
+    const target = words[i];
+    const typed = wordInputs[i] || "";
+
+    for (let j = 0; j < typed.length; j++) {
+      if (j < target.length && typed[j] === target[j]) {
+        correctChars += 1;
+      } else {
+        incorrectChars += 1;
+      }
     }
+
+    // Count the space after each correctly completed word
+    if (i < currentWordIndex && typed === target) {
+      correctChars += 1;
+    }
+  }
+
+  let totalElapsedMs = accumulatedElapsedMs;
+  if (startTime !== null) {
+    totalElapsedMs += Date.now() - startTime;
   }
 
   const elapsedMinutes =
     timeLeft <= 0
       ? selectedDuration / 60
-      : Math.max((Date.now() - startTime) / 60000, 1 / 60);
+      : Math.max(totalElapsedMs / 60000, 1 / 60);
 
   const wpm = Math.round(correctChars / 5 / elapsedMinutes);
   const accuracy =
@@ -111,55 +227,110 @@ function finishTest() {
     timerId = null;
   }
 
+  if (startTime !== null) {
+    accumulatedElapsedMs += Date.now() - startTime;
+    startTime = null;
+  }
+
   isTestRunning = false;
+  isPaused = false;
   isTestFinished = true;
   typingInput.disabled = true;
+  typingArea.classList.remove("paused");
 
+  renderWord(currentWordIndex);
   calculateResults();
   showView("results");
 }
 
-function updateTypingFeedback() {
+function handleKeyDown(event) {
   if (isTestFinished) return;
 
-  if (!isTestRunning && typingInput.value.length > 0) {
-    startTimer();
+  const target = words[currentWordIndex];
+  const typed = typingInput.value;
+
+  // Space moves to the next word (ignored if current word is empty)
+  if (event.key === " ") {
+    event.preventDefault();
+    if (typed.length === 0) return;
+
+    totalKeystrokes += 1;
+    if (typed === target) {
+      correctKeystrokes += 1;
+      wordEls[currentWordIndex].classList.remove("wrong");
+    } else {
+      wordEls[currentWordIndex].classList.add("wrong");
+    }
+
+    const finishedIndex = currentWordIndex;
+    currentWordIndex += 1;
+    previousTypedLength = 0;
+    typingInput.value = "";
+    renderWord(finishedIndex);
+
+    if (currentWordIndex >= words.length) {
+      finishTest();
+      return;
+    }
+
+    renderWord(currentWordIndex);
+    scrollToCurrentWord();
+    return;
   }
 
-  if (typingInput.value.length > charSpans.length) {
-    typingInput.value = typingInput.value.slice(0, charSpans.length);
+  // Backspace returns to the previous word only if it has a red underline (.wrong)
+  if (event.key === "Backspace" && typed.length === 0 && currentWordIndex > 0) {
+    const prevIndex = currentWordIndex - 1;
+    if (wordEls[prevIndex].classList.contains("wrong")) {
+      event.preventDefault();
+      const leftIndex = currentWordIndex;
+      currentWordIndex = prevIndex;
+      wordEls[currentWordIndex].classList.remove("wrong");
+      typingInput.value = wordInputs[currentWordIndex];
+      previousTypedLength = typingInput.value.length;
+      renderWord(leftIndex);
+      renderWord(currentWordIndex);
+      scrollToCurrentWord();
+    }
+    return;
   }
+
+  // Prevent extra letters from overflowing past the right edge of the line
+  const isPrintableChar =
+    event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+
+  if (isPrintableChar && typed.length >= target.length) {
+    const wordRight = wordEls[currentWordIndex].getBoundingClientRect().right;
+    const passageRight = passageEl.getBoundingClientRect().right;
+    if (wordRight >= passageRight - 16) {
+      event.preventDefault();
+    }
+  }
+}
+
+function handleInput() {
+  if (isTestFinished) return;
 
   const typed = typingInput.value;
 
+  if (!isTestRunning && typed.length > 0) {
+    startTimer();
+  }
+
+  const target = words[currentWordIndex];
   if (typed.length > previousTypedLength) {
     for (let i = previousTypedLength; i < typed.length; i++) {
       totalKeystrokes += 1;
-      if (typed[i] === charSpans[i].textContent) {
+      if (i < target.length && typed[i] === target[i]) {
         correctKeystrokes += 1;
       }
     }
   }
+
   previousTypedLength = typed.length;
-
-  for (let i = 0; i < charSpans.length; i++) {
-    const span = charSpans[i];
-    span.classList.remove("correct", "incorrect", "current");
-
-    if (i < typed.length) {
-      if (typed[i] === span.textContent) {
-        span.classList.add("correct");
-      } else {
-        span.classList.add("incorrect");
-      }
-    } else if (i === typed.length) {
-      span.classList.add("current");
-    }
-  }
-
-  if (typed.length === charSpans.length) {
-    finishTest();
-  }
+  wordInputs[currentWordIndex] = typed;
+  renderWord(currentWordIndex);
+  scrollToCurrentWord();
 }
 
 function resetTest() {
@@ -169,8 +340,10 @@ function resetTest() {
   }
 
   isTestRunning = false;
+  isPaused = false;
   isTestFinished = false;
   startTime = null;
+  accumulatedElapsedMs = 0;
   previousTypedLength = 0;
   totalKeystrokes = 0;
   correctKeystrokes = 0;
@@ -183,9 +356,12 @@ function resetTest() {
   correctCharsEl.textContent = "0";
   incorrectCharsEl.textContent = "0";
 
+  typingArea.classList.remove("paused");
   typingInput.disabled = false;
   typingInput.value = "";
-  renderPassage(SAMPLE_PASSAGE);
+  currentPassage = getRandomPassage();
+  renderPassage(currentPassage);
+  passageEl.scrollTop = 0;
   typingInput.focus();
 }
 
@@ -202,8 +378,37 @@ typingInput.addEventListener("paste", (event) => {
   event.preventDefault();
 });
 
-// Sync visual feedback and start timer on first input
-typingInput.addEventListener("input", updateTypingFeedback);
+typingInput.addEventListener("keydown", handleKeyDown);
+typingInput.addEventListener("input", handleInput);
+
+// Pause when clicking away from the typing input; resume on refocus
+typingInput.addEventListener("blur", () => {
+  if (isTestRunning && !isTestFinished) {
+    pauseTimer();
+    return;
+  }
+
+  // Before typing starts, keep the hidden input ready on the Test view
+  if (!isTestFinished && !testView.classList.contains("hidden")) {
+    setTimeout(() => {
+      if (!isTestRunning && !isTestFinished && !testView.classList.contains("hidden")) {
+        typingInput.focus();
+      }
+    }, 0);
+  }
+});
+typingInput.addEventListener("focus", () => {
+  if (isTestRunning && isPaused && !isTestFinished) {
+    startTimer();
+  }
+});
+
+// Clicking anywhere inside the typing area focuses the hidden input
+typingArea.addEventListener("click", () => {
+  if (!isTestFinished) {
+    typingInput.focus();
+  }
+});
 
 // Mode selection (15s, 30s, 60s)
 modeButtons.forEach((btn) => {
@@ -215,9 +420,11 @@ restartBtn.addEventListener("click", resetTest);
 navTestBtn.addEventListener("click", () => showView("test"));
 navResultsBtn.addEventListener("click", () => showView("results"));
 newTestBtn.addEventListener("click", () => {
-  resetTest();
   showView("test");
+  resetTest();
 });
 
 // Initialize on page load
-renderPassage(SAMPLE_PASSAGE);
+currentPassage = getRandomPassage();
+renderPassage(currentPassage);
+typingInput.focus();
