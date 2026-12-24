@@ -25,6 +25,12 @@ const accuracyEl = document.getElementById("accuracy");
 const correctCharsEl = document.getElementById("correct-chars");
 const incorrectCharsEl = document.getElementById("incorrect-chars");
 
+const mistypedKeysEl = document.getElementById("mistyped-keys");
+const historyListEl = document.getElementById("history-list");
+const bestWpmEl = document.getElementById("best-wpm");
+const avgWpmEl = document.getElementById("avg-wpm");
+const avgAccuracyEl = document.getElementById("avg-accuracy");
+
 let words = [];
 let wordEls = [];
 let wordInputs = [];
@@ -44,6 +50,8 @@ let totalKeystrokes = 0;
 let correctKeystrokes = 0;
 let lastPassageIndex = -1;
 let currentPassage = "";
+let mistypedKeys = {};
+let testHistory = [];
 
 function showView(viewName) {
   const isTest = viewName === "test";
@@ -177,6 +185,57 @@ function pauseTimer() {
   typingArea.classList.add("paused");
 }
 
+function recordMistypedKey(expectedChar) {
+  const key = expectedChar === " " ? "Space" : expectedChar;
+  mistypedKeys[key] = (mistypedKeys[key] || 0) + 1;
+}
+
+function getTopMistypedKeys(limit = 5) {
+  return Object.entries(mistypedKeys)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit);
+}
+
+function formatMistypedKeys(entries) {
+  if (entries.length === 0) return "None";
+  return entries.map(([key, count]) => `${key} (${count})`).join(", ");
+}
+
+function renderHistory() {
+  if (testHistory.length === 0) {
+    bestWpmEl.textContent = "0";
+    avgWpmEl.textContent = "0";
+    avgAccuracyEl.textContent = "0%";
+    historyListEl.innerHTML = '<li class="history-empty">No tests completed yet.</li>';
+    return;
+  }
+
+  const bestWpm = Math.max(...testHistory.map((item) => item.wpm));
+  const avgWpm = Math.round(
+    testHistory.reduce((sum, item) => sum + item.wpm, 0) / testHistory.length
+  );
+  const avgAccuracy = Math.round(
+    testHistory.reduce((sum, item) => sum + item.accuracy, 0) / testHistory.length
+  );
+
+  bestWpmEl.textContent = bestWpm;
+  avgWpmEl.textContent = avgWpm;
+  avgAccuracyEl.textContent = `${avgAccuracy}%`;
+
+  historyListEl.innerHTML = "";
+  for (const item of testHistory) {
+    const li = document.createElement("li");
+    li.classList.add("history-item");
+    li.innerHTML = `
+      <span>
+        <span class="history-wpm">${item.wpm} WPM</span> · ${item.accuracy}% acc · ${item.mode}s
+      </span>
+      <span class="history-meta">${item.date}</span>
+    `;
+    historyListEl.appendChild(li);
+  }
+}
+
 function calculateResults() {
   let correctChars = 0;
   let incorrectChars = 0;
@@ -219,6 +278,21 @@ function calculateResults() {
   accuracyEl.textContent = `${accuracy}%`;
   correctCharsEl.textContent = correctChars;
   incorrectCharsEl.textContent = incorrectChars;
+
+  const topMistyped = getTopMistypedKeys(5);
+  mistypedKeysEl.textContent = formatMistypedKeys(topMistyped);
+
+  const entry = {
+    wpm,
+    accuracy,
+    correctChars,
+    incorrectChars,
+    mode: selectedDuration,
+    date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  };
+
+  testHistory.unshift(entry); // newest test at the top
+  renderHistory();
 }
 
 function finishTest() {
@@ -260,6 +334,9 @@ function handleKeyDown(event) {
       wordEls[currentWordIndex].classList.remove("wrong");
     } else {
       wordEls[currentWordIndex].classList.add("wrong");
+      if (typed.length < target.length) {
+        recordMistypedKey(target[typed.length]); // skipped letter early
+      }
     }
 
     const finishedIndex = currentWordIndex;
@@ -323,6 +400,10 @@ function handleInput() {
       totalKeystrokes += 1;
       if (i < target.length && typed[i] === target[i]) {
         correctKeystrokes += 1;
+      } else if (i < target.length) {
+        recordMistypedKey(target[i]);
+      } else {
+        recordMistypedKey(" "); // expected Space, typed extra letter
       }
     }
   }
@@ -347,6 +428,8 @@ function resetTest() {
   previousTypedLength = 0;
   totalKeystrokes = 0;
   correctKeystrokes = 0;
+  mistypedKeys = {};
+  mistypedKeysEl.textContent = "—";
 
   timeLeft = selectedDuration;
   timerEl.textContent = `${timeLeft}s`;

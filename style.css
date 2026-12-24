@@ -329,6 +329,51 @@ body {
   font-size: 0.9rem;
 }
 
+.history-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.summary-item {
+  flex: 1 1 120px;
+  background-color: var(--bg-primary);
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.summary-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background-color: var(--bg-primary);
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+.history-item .history-meta {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.history-item .history-wpm {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* Responsive adjustments */
 @media (max-width: 600px) {
   .controls {
