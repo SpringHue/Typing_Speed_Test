@@ -48,6 +48,9 @@
       <div class="actions">
         <button type="button" id="restart-btn" class="restart-btn">Restart</button>
       </div>
+      <p class="shortcut-hint">
+        Press <kbd>Tab</kbd> or <kbd>Esc</kbd> to restart
+      </p>
     </div>
 
     <!-- Results View -->
@@ -72,9 +75,12 @@
             <span id="incorrect-chars" class="stat-value">0</span>
           </div>
         </div>
-        <p class="mistyped-summary">
-          Most mistyped keys: <span id="mistyped-keys">—</span>
-        </p>
+        <div class="mistyped-section">
+          <span class="stat-label">Most mistyped keys</span>
+          <div id="mistyped-keys" class="mistyped-list">
+            <span class="mistyped-empty">—</span>
+          </div>
+        </div>
       </section>
 
       <section id="history" class="history" aria-label="Past results">

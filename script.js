@@ -1,13 +1,162 @@
-const PASSAGES = [
-  "The quick brown fox jumps over the lazy dog while practicing clean and steady typing rhythm. Focus on accuracy first, because building reliable muscle memory always leads to faster speed over time without adding unnecessary tension to your hands. When you rush past mistakes, your brain learns inconsistent patterns that slow you down later. Keep your shoulders relaxed, rest your wrists lightly, and let your eyes move slightly ahead of your fingers. Reading whole words instead of isolated letters allows transitions across spaces and common pairs to feel natural, smooth, and almost effortless even under a ticking clock.",
-  "Good software is rarely written in a single pass. Engineers break complex problems into small, testable pieces, verify each assumption early, and keep their code readable so future changes stay simple and predictable for everyone on the team. Clear naming often removes the need for lengthy comments, because a function called calculateResults immediately tells the next reader what it does. Version control protects your progress by letting you isolate each feature on its own branch, review diffs carefully before committing, and roll back cleanly whenever an experiment does not turn out as planned.",
-  "Consistent daily practice beats occasional marathons when learning any technical skill. Even ten focused minutes at the keyboard can sharpen your timing, reduce careless mistakes on punctuation, and help you stay calm when the timer begins counting down. Track your progress honestly across multiple sessions rather than judging yourself on one lucky run or one frustrating typo. Over a few weeks, steady effort compounds in ways that surprise almost everyone. The keys that once forced you to glance down slowly become automatic, freeing your attention for the actual ideas you want to write.",
-  "Data structures and algorithms shape how efficiently a program uses both time and memory. Choosing the right container, such as a hash map instead of a linear scan, can turn a sluggish solution into something that responds almost instantaneously. Reading constraints carefully reveals whether a simple loop will time out or whether sorting, binary search, or dynamic programming is needed to stay within the limit. Drawing a quick example on paper exposes edge cases like empty inputs, duplicate values, or off-by-one boundaries that are easy to miss while typing rapidly in a contest or interview.",
-  "Modern web browsers are remarkably capable platforms that combine layout, styling, and interactivity without requiring a backend server for simple tools. HTML defines the structure of a page like a tree of nodes, CSS controls how those nodes look and adapt across different screen sizes, and JavaScript brings everything to life by responding to user events and updating the document dynamically. Understanding how these three layers interact from scratch gives you a strong mental model before you ever reach for heavier frameworks, build pipelines, or external libraries in larger projects.",
-  "Clear communication matters just as much as writing working code when collaborating with other developers. Writing concise commit messages, explaining why a change is needed rather than just what changed, and asking focused questions when blocked all save hours of confusion across a team. During debugging, resist the urge to change three things at once and hope the error disappears. Instead, read the full error message, isolate the exact line where state diverges from your expectations, test the smallest possible fix, and verify the behavior on realistic edge cases before moving forward."
+const WORD_BANK = [
+  "able", "about", "above", "accept", "across", "action", "active", "actual", "added", "adjust",
+  "admit", "adult", "advice", "afford", "afraid", "after", "again", "against", "agency", "agree",
+  "ahead", "allow", "almost", "alone", "along", "already", "also", "always", "among", "amount",
+  "ancient", "anger", "angle", "animal", "annual", "answer", "anyone", "apart", "appear", "apple",
+  "apply", "area", "argue", "arise", "around", "arrive", "artist", "aside", "aspect", "assist",
+  "assume", "attack", "attend", "author", "autumn", "avoid", "awake", "award", "aware", "away",
+  "back", "badge", "bake", "balance", "ball", "band", "bank", "base", "basic", "basket",
+  "bath", "beach", "bean", "bear", "beat", "beauty", "became", "become", "before", "began",
+  "begin", "behave", "behind", "belief", "bell", "belong", "below", "belt", "bench", "bend",
+  "beside", "best", "better", "beyond", "bike", "bill", "bird", "birth", "bitter", "black",
+  "blame", "blank", "blend", "bless", "blind", "block", "blow", "blue", "board", "boat",
+  "body", "bold", "bone", "book", "border", "borrow", "boss", "both", "bottle", "bottom",
+  "bound", "bowl", "brain", "branch", "brand", "brave", "bread", "break", "breath", "brick",
+  "bridge", "brief", "bright", "bring", "broad", "broken", "brook", "brown", "brush", "bubble",
+  "bucket", "budget", "build", "bunch", "burn", "burst", "busy", "butter", "button", "buyer",
+  "cabin", "cable", "cake", "call", "calm", "camera", "camp", "canal", "candle", "candy",
+  "card", "care", "carpet", "carry", "cart", "case", "cash", "cast", "castle", "catch",
+  "cause", "cell", "center", "chain", "chair", "chalk", "chance", "change", "charge", "charm",
+  "chart", "chase", "cheap", "check", "cheek", "cheese", "chest", "chief", "child", "choice",
+  "choose", "circle", "city", "claim", "class", "clean", "clear", "clerk", "clever", "click",
+  "client", "cliff", "climb", "clock", "close", "cloth", "cloud", "club", "clue", "coach",
+  "coal", "coast", "coat", "coffee", "coin", "cold", "collar", "color", "column", "come",
+  "common", "cook", "cool", "copper", "copy", "cord", "core", "corn", "corner", "cost",
+  "cotton", "couch", "could", "count", "couple", "course", "court", "cover", "crack", "craft",
+  "crane", "crash", "cream", "create", "credit", "creek", "crew", "crop", "cross", "crowd",
+  "crown", "curve", "custom", "cycle", "daily", "damage", "dance", "danger", "dark", "data",
+  "date", "dawn", "deal", "dear", "debate", "decade", "decide", "deep", "deer", "defend",
+  "define", "degree", "delay", "demand", "depend", "depth", "desert", "design", "desk", "detail",
+  "device", "dial", "dinner", "direct", "dirt", "dish", "divide", "doctor", "dollar", "domain",
+  "done", "door", "double", "doubt", "down", "dozen", "draft", "drag", "drain", "drama",
+  "draw", "dream", "dress", "drift", "drill", "drink", "drive", "drop", "drum", "dust",
+  "duty", "each", "eager", "early", "earn", "earth", "ease", "east", "easy", "edge",
+  "edit", "effect", "effort", "eight", "either", "elder", "elect", "empty", "enable", "end",
+  "energy", "engine", "enjoy", "enough", "ensure", "enter", "entire", "entry", "equal", "error",
+  "escape", "estate", "even", "event", "ever", "every", "exact", "exam", "exist", "expand",
+  "expect", "expert", "export", "extend", "extra", "fabric", "face", "fact", "factor", "fade",
+  "fail", "fair", "fall", "false", "fame", "family", "famous", "farm", "fast", "fault",
+  "favor", "fear", "feast", "feed", "feel", "fence", "ferry", "fever", "fiber", "field",
+  "fifth", "fifty", "fight", "figure", "file", "fill", "film", "filter", "final", "find",
+  "fine", "finger", "finish", "fire", "firm", "first", "fish", "five", "fixed", "flag",
+  "flame", "flash", "flat", "flavor", "fleet", "flight", "float", "flood", "floor", "flour",
+  "flow", "flower", "fluid", "focus", "fold", "follow", "fond", "food", "foot", "force",
+  "forest", "forget", "fork", "form", "formal", "former", "fort", "found", "four", "frame",
+  "free", "freeze", "fresh", "friend", "front", "frost", "fruit", "fuel", "full", "fund",
+  "funny", "future", "gain", "game", "garage", "garden", "gate", "gather", "gave", "gear",
+  "gentle", "gift", "give", "glad", "glass", "globe", "glory", "glove", "glow", "goal",
+  "gold", "golden", "good", "goose", "grace", "grade", "grain", "grand", "grant", "grape",
+  "graph", "grasp", "grass", "gray", "great", "green", "greet", "grid", "grief", "grill",
+  "grip", "ground", "group", "grow", "growth", "guard", "guess", "guest", "guide", "habit",
+  "hair", "half", "hall", "hand", "handle", "hang", "happen", "happy", "harbor", "hard",
+  "harm", "harvest", "haste", "have", "head", "health", "hear", "heart", "heat", "heavy",
+  "heel", "height", "held", "hello", "help", "hence", "herb", "here", "hero", "hidden",
+  "high", "hill", "hint", "hire", "hold", "hole", "hollow", "home", "honest", "honey",
+  "honor", "hook", "hope", "horn", "horse", "host", "hotel", "hour", "house", "huge",
+  "human", "humble", "humor", "hunger", "hunt", "hurry", "hurt", "icon", "idea", "ideal",
+  "idle", "image", "impact", "import", "inch", "income", "index", "indoor", "infant", "inform",
+  "ink", "inner", "input", "insect", "inside", "invite", "iron", "island", "issue", "item",
+  "jacket", "jar", "jaw", "jazz", "jeans", "jelly", "jewel", "join", "joint", "joke",
+  "journey", "joy", "judge", "juice", "jump", "june", "junior", "just", "keep", "kernel",
+  "kettle", "key", "kick", "kind", "king", "kite", "knee", "knew", "knife", "knock",
+  "knot", "know", "label", "labor", "lace", "lack", "ladder", "lady", "lake", "lamb",
+  "lamp", "land", "lane", "large", "last", "late", "laugh", "launch", "lawn", "layer",
+  "lazy", "lead", "leaf", "lean", "learn", "least", "leave", "ledge", "left", "lemon",
+  "lend", "length", "less", "lesson", "letter", "level", "lever", "life", "lift", "light",
+  "like", "likely", "limb", "limit", "line", "linen", "link", "lion", "list", "listen",
+  "little", "live", "load", "loan", "local", "lock", "lodge", "logic", "long", "look",
+  "loop", "loose", "lord", "loss", "lost", "loud", "love", "lower", "loyal", "luck",
+  "lunch", "lung", "machine", "made", "magic", "magnet", "mail", "main", "major", "make",
+  "maker", "manage", "manner", "manual", "many", "maple", "marble", "march", "margin", "mark",
+  "market", "mask", "mass", "master", "match", "mate", "matter", "maybe", "meal", "mean",
+  "meat", "medal", "media", "meet", "melody", "melt", "member", "memory", "mend", "mental",
+  "menu", "mercy", "merge", "merit", "mesh", "metal", "meter", "method", "middle", "might",
+  "mild", "mile", "milk", "mill", "mind", "mine", "minor", "mint", "minute", "mirror",
+  "miss", "mist", "mixed", "mode", "model", "modern", "modest", "moment", "money", "month",
+  "mood", "moon", "moral", "more", "morning", "most", "mother", "motion", "motor", "mount",
+  "mouse", "mouth", "move", "movie", "much", "mud", "music", "must", "nail", "name",
+  "narrow", "nation", "native", "nature", "near", "neat", "neck", "need", "needle", "nest",
+  "never", "newly", "next", "nice", "night", "nine", "noble", "node", "noise", "none",
+  "noon", "normal", "north", "nose", "note", "notice", "novel", "number", "nurse", "oak",
+  "oasis", "object", "ocean", "offer", "office", "often", "olive", "once", "onion", "only",
+  "open", "opera", "option", "orange", "orbit", "order", "organ", "origin", "other", "outer",
+  "output", "oven", "over", "owner", "pace", "pack", "page", "paid", "pain", "paint",
+  "pair", "palace", "pale", "palm", "panel", "paper", "parcel", "parent", "park", "part",
+  "party", "pass", "past", "patch", "path", "pause", "peace", "peach", "peak", "pearl",
+  "pedal", "pencil", "people", "pepper", "permit", "person", "petal", "phase", "phone", "photo",
+  "piano", "pick", "piece", "pilot", "pine", "pink", "pipe", "pitch", "place", "plain",
+  "plan", "plane", "planet", "plant", "plate", "play", "player", "please", "plenty", "plot",
+  "plug", "pocket", "poem", "poet", "point", "polar", "policy", "polish", "pond", "pool",
+  "poor", "porch", "port", "post", "postal", "potato", "pound", "pour", "powder", "power",
+  "praise", "prefer", "press", "pretty", "price", "pride", "prime", "print", "prior", "prize",
+  "proof", "proper", "proud", "prove", "public", "pull", "pulse", "pump", "punch", "pupil",
+  "pure", "purple", "purse", "push", "puzzle", "queen", "quest", "quick", "quiet", "quilt",
+  "quite", "quote", "rabbit", "race", "radio", "raft", "rail", "rain", "raise", "rally",
+  "ranch", "range", "rank", "rapid", "rare", "rate", "rather", "ratio", "reach", "react",
+  "read", "ready", "real", "reason", "recall", "recent", "record", "reduce", "reed", "refer",
+  "refine", "reform", "refuse", "region", "regret", "relate", "relax", "relay", "relief", "rely",
+  "remain", "remark", "remind", "remote", "remove", "render", "rent", "repair", "repeat", "reply",
+  "report", "rescue", "reset", "resist", "resort", "rest", "result", "retail", "retain", "retire",
+  "return", "reveal", "review", "reward", "rhythm", "ribbon", "rice", "rich", "ride", "ridge",
+  "right", "rigid", "ring", "rinse", "rise", "risk", "river", "road", "roast", "robot",
+  "rock", "rocket", "role", "roll", "roof", "room", "root", "rope", "rose", "rough",
+  "round", "route", "row", "royal", "rug", "rule", "ruler", "run", "runner", "rural",
+  "rush", "rust", "safe", "safety", "sail", "saint", "salad", "salary", "sale", "salt",
+  "same", "sample", "sand", "sandy", "sauce", "save", "scale", "scare", "scarf", "scene",
+  "scent", "school", "scope", "score", "scout", "scrap", "screen", "script", "scroll", "sea",
+  "seal", "search", "season", "seat", "second", "secret", "sector", "secure", "seed", "seek",
+  "seem", "seen", "select", "self", "sell", "send", "senior", "sense", "series", "serve",
+  "server", "settle", "seven", "shade", "shadow", "shaft", "shake", "shall", "shape", "share",
+  "sharp", "shave", "sheep", "sheet", "shelf", "shell", "shield", "shift", "shine", "ship",
+  "shirt", "shock", "shoe", "shoot", "shop", "shore", "short", "shot", "should", "shout",
+  "show", "shower", "shut", "side", "sigh", "sight", "sign", "signal", "silent", "silk",
+  "silver", "simple", "since", "sing", "single", "sink", "site", "size", "skill", "skin",
+  "skip", "skirt", "sky", "sleep", "sleeve", "slice", "slide", "slight", "slip", "slope",
+  "slow", "small", "smart", "smell", "smile", "smoke", "smooth", "snack", "snake", "snap",
+  "snow", "soap", "social", "socket", "soft", "soil", "solar", "solid", "solve", "some",
+  "song", "soon", "sort", "soul", "sound", "soup", "source", "south", "space", "spare",
+  "spark", "speak", "spear", "speed", "spell", "spend", "sphere", "spice", "spider", "spike",
+  "spin", "spirit", "split", "spoke", "spoon", "sport", "spot", "spray", "spread", "spring",
+  "square", "stable", "stack", "staff", "stage", "stain", "stair", "stake", "stamp", "stand",
+  "star", "stare", "start", "state", "static", "status", "stay", "steady", "steam", "steel",
+  "steep", "steer", "stem", "step", "stick", "stiff", "still", "stock", "stone", "stool",
+  "stop", "store", "storm", "story", "stove", "strain", "strand", "strap", "straw", "stream",
+  "street", "stress", "strict", "stride", "strike", "string", "strip", "stroke", "strong", "struck",
+  "studio", "study", "stuff", "style", "submit", "subtle", "subway", "such", "sudden", "sugar",
+  "suit", "summer", "summit", "sun", "sunny", "sunset", "super", "supply", "sure", "surf",
+  "surge", "survey", "swamp", "swap", "sweep", "sweet", "swift", "swim", "swing", "switch",
+  "sword", "symbol", "system", "table", "tablet", "tackle", "tail", "take", "tale", "talent",
+  "talk", "tall", "tank", "tape", "target", "task", "taste", "tax", "taxi", "team",
+  "tear", "tell", "temple", "tenant", "tend", "tender", "tennis", "tent", "term", "test",
+  "text", "than", "thank", "that", "their", "them", "theme", "then", "theory", "there",
+  "these", "thick", "thin", "thing", "think", "third", "this", "thorn", "those", "though",
+  "thread", "three", "throat", "throne", "throw", "thumb", "tick", "ticket", "tide", "tidy",
+  "tight", "tile", "tilt", "timber", "time", "tiny", "tire", "title", "toast", "today",
+  "token", "told", "toll", "tomato", "tone", "tongue", "tool", "tooth", "topic", "torch",
+  "total", "touch", "tough", "tour", "tower", "town", "trace", "track", "trade", "trail",
+  "train", "trait", "trap", "travel", "tray", "treat", "tree", "trend", "trial", "tribe",
+  "trick", "trim", "trip", "trophy", "truck", "true", "truly", "trunk", "trust", "truth",
+  "tube", "tulip", "tune", "tunnel", "turn", "turtle", "twelve", "twice", "twin", "twist",
+  "type", "unable", "uncle", "under", "unfair", "union", "unique", "unit", "unite", "unity",
+  "unless", "unlike", "unlock", "until", "update", "upper", "upset", "urban", "urge", "usage",
+  "useful", "usual", "valley", "value", "valve", "van", "varied", "vast", "vault", "vector",
+  "velvet", "vendor", "venue", "verb", "verify", "verse", "vessel", "vest", "view", "villa",
+  "violet", "violin", "virtue", "vision", "visit", "visual", "vital", "vivid", "vocal", "voice",
+  "volume", "vote", "voyage", "wage", "wagon", "waist", "wait", "wake", "walk", "wall",
+  "wallet", "wander", "want", "ward", "warm", "warmth", "warn", "wash", "waste", "watch",
+  "water", "wave", "wealth", "wear", "weary", "weave", "web", "wedge", "week", "weekly",
+  "weight", "well", "went", "were", "west", "whale", "wheat", "wheel", "when", "where",
+  "which", "while", "whip", "white", "whole", "whom", "whose", "wide", "widow", "width",
+  "wild", "will", "win", "wind", "window", "wine", "wing", "winner", "winter", "wire",
+  "wisdom", "wise", "wish", "with", "within", "wolf", "woman", "wonder", "wood", "wooden",
+  "wool", "word", "work", "worker", "world", "worry", "worse", "worst", "worth", "would",
+  "wrap", "wrist", "write", "writer", "wrong", "yard", "yarn", "year", "yellow", "yield",
+  "young", "youth", "zero", "zone"
 ];
 
 const STORAGE_KEY = "typing_speed_test_history";
+const LAST_PASSAGE_KEY = "typing_speed_test_last_passage";
+const ACTIVE_VIEW_KEY = "typing_speed_test_active_view";
 const clearHistoryBtn = document.getElementById("clear-history-btn");
 
 const passageEl = document.getElementById("passage");
@@ -67,21 +216,24 @@ function showView(viewName) {
   if (isTest && !isTestFinished) {
     typingInput.focus();
   }
+  saveActiveView(isTest ? "test" : "results");
 }
 
-function getRandomPassage() {
-  if (PASSAGES.length === 1) {
-    lastPassageIndex = 0;
-    return PASSAGES[0];
+function getRandomPassage(wordCount = 180) {
+  const result = [];
+  let prevIndex = -1;
+
+  for (let i = 0; i < wordCount; i++) {
+    let index;
+    do {
+      index = Math.floor(Math.random() * WORD_BANK.length);
+    } while (index === prevIndex);
+
+    prevIndex = index;
+    result.push(WORD_BANK[index]);
   }
 
-  let randomIndex;
-  do {
-    randomIndex = Math.floor(Math.random() * PASSAGES.length);
-  } while (randomIndex === lastPassageIndex);
-
-  lastPassageIndex = randomIndex;
-  return PASSAGES[randomIndex];
+  return result.join(" ");
 }
 
 function renderPassage(text) {
@@ -199,9 +351,30 @@ function getTopMistypedKeys(limit = 5) {
     .slice(0, limit);
 }
 
-function formatMistypedKeys(entries) {
-  if (entries.length === 0) return "None";
-  return entries.map(([key, count]) => `${key} (${count})`).join(", ");
+function renderMistypedKeys(entries) {
+  mistypedKeysEl.innerHTML = "";
+
+  if (entries.length === 0) {
+    mistypedKeysEl.innerHTML = '<span class="mistyped-empty">None — clean run!</span>';
+    return;
+  }
+
+  for (const [key, count] of entries) {
+    const chip = document.createElement("span");
+    chip.classList.add("mistyped-chip");
+
+    const keyEl = document.createElement("span");
+    keyEl.classList.add("mistyped-key");
+    keyEl.textContent = key;
+
+    const countEl = document.createElement("span");
+    countEl.classList.add("mistyped-count");
+    countEl.textContent = `×${count}`;
+
+    chip.appendChild(keyEl);
+    chip.appendChild(countEl);
+    mistypedKeysEl.appendChild(chip);
+  }
 }
 
 function loadHistory() {
@@ -241,6 +414,43 @@ function clearHistory() {
     // Ignore storage errors
   }
   renderHistory();
+}
+
+function loadLastPassageIndex() {
+  try {
+    const saved = Number(localStorage.getItem(LAST_PASSAGE_KEY));
+    if (Number.isInteger(saved) && saved >= 0 && saved < PASSAGES.length) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return -1;
+}
+
+function saveLastPassageIndex(index) {
+  try {
+    localStorage.setItem(LAST_PASSAGE_KEY, String(index));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadActiveView() {
+  try {
+    const saved = localStorage.getItem(ACTIVE_VIEW_KEY);
+    return saved === "results" ? "results" : "test";
+  } catch {
+    return "test";
+  }
+}
+
+function saveActiveView(viewName) {
+  try {
+    localStorage.setItem(ACTIVE_VIEW_KEY, viewName);
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 function renderHistory() {
@@ -322,7 +532,7 @@ function calculateResults() {
   incorrectCharsEl.textContent = incorrectChars;
 
   const topMistyped = getTopMistypedKeys(5);
-  mistypedKeysEl.textContent = formatMistypedKeys(topMistyped);
+  renderMistypedKeys(topMistyped);
 
   const entry = {
     wpm,
@@ -472,7 +682,7 @@ function resetTest() {
   totalKeystrokes = 0;
   correctKeystrokes = 0;
   mistypedKeys = {};
-  mistypedKeysEl.textContent = "—";
+  mistypedKeysEl.innerHTML = '<span class="mistyped-empty">—</span>';
 
   timeLeft = selectedDuration;
   timerEl.textContent = `${timeLeft}s`;
@@ -552,8 +762,21 @@ newTestBtn.addEventListener("click", () => {
 clearHistoryBtn.addEventListener("click", clearHistory);
 
 // Initialize on page load
-currentPassage = getRandomPassage();
-renderPassage(currentPassage);
+// Initialize on page load
 testHistory = loadHistory();
 renderHistory();
-typingInput.focus();
+
+lastPassageIndex = loadLastPassageIndex();
+currentPassage = getRandomPassage();
+renderPassage(currentPassage);
+
+showView(loadActiveView());
+
+// Global quick-restart shortcuts (Tab or Esc)
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Tab" || event.key === "Escape") {
+    event.preventDefault();
+    showView("test");
+    resetTest();
+  }
+});

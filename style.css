@@ -295,14 +295,46 @@ body {
   color: var(--accent);
 }
 
-.mistyped-summary {
-  color: var(--text-muted);
-  font-size: 0.95rem;
+.mistyped-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
-.mistyped-summary span {
-  color: var(--incorrect);
+.mistyped-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mistyped-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.65rem;
   font-family: "Consolas", "Courier New", monospace;
+  font-size: 0.9rem;
+}
+
+.mistyped-key {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mistyped-count {
+  color: var(--incorrect);
+  font-size: 0.8rem;
+  background-color: rgba(248, 113, 113, 0.14);
+  padding: 0.05rem 0.4rem;
+  border-radius: 4px;
+}
+
+.mistyped-empty {
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 /* History */
@@ -372,6 +404,23 @@ body {
 .history-item .history-wpm {
   color: var(--accent);
   font-weight: 700;
+}
+
+.shortcut-hint {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-top: -0.5rem;
+}
+
+.shortcut-hint kbd {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 0.8rem;
+  color: var(--accent);
 }
 
 /* Responsive adjustments */
