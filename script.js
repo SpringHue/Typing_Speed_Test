@@ -155,9 +155,8 @@ const WORD_BANK = [
 ];
 
 const STORAGE_KEY = "typing_speed_test_history";
-const LAST_PASSAGE_KEY = "typing_speed_test_last_passage";
 const ACTIVE_VIEW_KEY = "typing_speed_test_active_view";
-const clearHistoryBtn = document.getElementById("clear-history-btn");
+const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 
 const passageEl = document.getElementById("passage");
 const typingArea = document.querySelector(".typing-area");
@@ -176,12 +175,12 @@ const wpmEl = document.getElementById("wpm");
 const accuracyEl = document.getElementById("accuracy");
 const correctCharsEl = document.getElementById("correct-chars");
 const incorrectCharsEl = document.getElementById("incorrect-chars");
-
 const mistypedKeysEl = document.getElementById("mistyped-keys");
 const historyListEl = document.getElementById("history-list");
 const bestWpmEl = document.getElementById("best-wpm");
 const avgWpmEl = document.getElementById("avg-wpm");
 const avgAccuracyEl = document.getElementById("avg-accuracy");
+const clearHistoryBtn = document.getElementById("clear-history-btn");
 
 let words = [];
 let wordEls = [];
@@ -200,23 +199,39 @@ let accumulatedElapsedMs = 0;
 let previousTypedLength = 0;
 let totalKeystrokes = 0;
 let correctKeystrokes = 0;
-let lastPassageIndex = -1;
-let currentPassage = "";
 let mistypedKeys = {};
 let testHistory = [];
+let currentPassage = "";
+
+function loadActiveView() {
+  try {
+    const saved = localStorage.getItem(ACTIVE_VIEW_KEY);
+    return saved === "results" ? "results" : "test";
+  } catch {
+    return "test";
+  }
+}
+
+function saveActiveView(viewName) {
+  try {
+    localStorage.setItem(ACTIVE_VIEW_KEY, viewName);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function showView(viewName) {
   const isTest = viewName === "test";
 
+  saveActiveView(isTest ? "test" : "results");
   testView.classList.toggle("hidden", !isTest);
   resultsView.classList.toggle("hidden", isTest);
   navTestBtn.classList.toggle("active", isTest);
   navResultsBtn.classList.toggle("active", !isTest);
 
-  if (isTest && !isTestFinished) {
+  if (isTest && !isTestFinished && !isTouchDevice) {
     typingInput.focus();
   }
-  saveActiveView(isTest ? "test" : "results");
 }
 
 function getRandomPassage(wordCount = 180) {
@@ -278,7 +293,6 @@ function renderWord(index) {
     wordEl.appendChild(span);
   }
 
-  // Extra letters typed beyond the target word length
   for (let i = target.length; i < typed.length; i++) {
     const span = document.createElement("span");
     span.classList.add("char", "extra");
@@ -286,7 +300,6 @@ function renderWord(index) {
     wordEl.appendChild(span);
   }
 
-  // Show cyan underline in the space gap once word length is reached
   if (isActive && typed.length >= target.length) {
     const spaceCursor = document.createElement("span");
     spaceCursor.classList.add("char", "space-cursor");
@@ -402,7 +415,7 @@ function saveHistory() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(testHistory));
   } catch {
-    // Ignore storage quota or privacy-mode errors so the app keeps working
+    // Ignore storage errors
   }
 }
 
@@ -414,43 +427,6 @@ function clearHistory() {
     // Ignore storage errors
   }
   renderHistory();
-}
-
-function loadLastPassageIndex() {
-  try {
-    const saved = Number(localStorage.getItem(LAST_PASSAGE_KEY));
-    if (Number.isInteger(saved) && saved >= 0 && saved < PASSAGES.length) {
-      return saved;
-    }
-  } catch {
-    // Ignore storage errors
-  }
-  return -1;
-}
-
-function saveLastPassageIndex(index) {
-  try {
-    localStorage.setItem(LAST_PASSAGE_KEY, String(index));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function loadActiveView() {
-  try {
-    const saved = localStorage.getItem(ACTIVE_VIEW_KEY);
-    return saved === "results" ? "results" : "test";
-  } catch {
-    return "test";
-  }
-}
-
-function saveActiveView(viewName) {
-  try {
-    localStorage.setItem(ACTIVE_VIEW_KEY, viewName);
-  } catch {
-    // Ignore storage errors
-  }
 }
 
 function renderHistory() {
@@ -504,7 +480,6 @@ function calculateResults() {
       }
     }
 
-    // Count the space after each correctly completed word
     if (i < currentWordIndex && typed === target) {
       correctChars += 1;
     }
@@ -543,7 +518,7 @@ function calculateResults() {
     date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   };
 
-  testHistory.unshift(entry); // newest test at the top
+  testHistory.unshift(entry);
   saveHistory();
   renderHistory();
 }
@@ -570,45 +545,50 @@ function finishTest() {
   showView("results");
 }
 
+function advanceWord(typed) {
+  if (typed.length === 0) return;
+
+  const target = words[currentWordIndex];
+  totalKeystrokes += 1;
+
+  if (typed === target) {
+    correctKeystrokes += 1;
+    wordEls[currentWordIndex].classList.remove("wrong");
+  } else {
+    wordEls[currentWordIndex].classList.add("wrong");
+    if (typed.length < target.length) {
+      recordMistypedKey(target[typed.length]);
+    }
+  }
+
+  wordInputs[currentWordIndex] = typed;
+  const finishedIndex = currentWordIndex;
+  currentWordIndex += 1;
+  previousTypedLength = 0;
+  typingInput.value = "";
+  renderWord(finishedIndex);
+
+  if (currentWordIndex >= words.length) {
+    finishTest();
+    return;
+  }
+
+  renderWord(currentWordIndex);
+  scrollToCurrentWord();
+}
+
 function handleKeyDown(event) {
   if (isTestFinished) return;
 
   const target = words[currentWordIndex];
   const typed = typingInput.value;
 
-  // Space moves to the next word (ignored if current word is empty)
   if (event.key === " ") {
     event.preventDefault();
-    if (typed.length === 0) return;
-
-    totalKeystrokes += 1;
-    if (typed === target) {
-      correctKeystrokes += 1;
-      wordEls[currentWordIndex].classList.remove("wrong");
-    } else {
-      wordEls[currentWordIndex].classList.add("wrong");
-      if (typed.length < target.length) {
-        recordMistypedKey(target[typed.length]); // skipped letter early
-      }
-    }
-
-    const finishedIndex = currentWordIndex;
-    currentWordIndex += 1;
-    previousTypedLength = 0;
-    typingInput.value = "";
-    renderWord(finishedIndex);
-
-    if (currentWordIndex >= words.length) {
-      finishTest();
-      return;
-    }
-
-    renderWord(currentWordIndex);
-    scrollToCurrentWord();
+    advanceWord(typed);
     return;
   }
 
-  // Backspace returns to the previous word only if it has a red underline (.wrong)
   if (event.key === "Backspace" && typed.length === 0 && currentWordIndex > 0) {
     const prevIndex = currentWordIndex - 1;
     if (wordEls[prevIndex].classList.contains("wrong")) {
@@ -625,9 +605,12 @@ function handleKeyDown(event) {
     return;
   }
 
-  // Prevent extra letters from overflowing past the right edge of the line
   const isPrintableChar =
-    event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+    event.key !== "Unidentified" &&
+    event.key.length === 1 &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey;
 
   if (isPrintableChar && typed.length >= target.length) {
     const wordRight = wordEls[currentWordIndex].getBoundingClientRect().right;
@@ -641,28 +624,42 @@ function handleKeyDown(event) {
 function handleInput() {
   if (isTestFinished) return;
 
-  const typed = typingInput.value;
+  const raw = typingInput.value;
 
-  if (!isTestRunning && typed.length > 0) {
+  // Handle spaces inserted directly by mobile virtual keyboards (e.g., Android Gboard)
+  if (raw.includes(" ")) {
+    const cleanWord = raw.replace(/\s+/g, "");
+    if (!isTestRunning && cleanWord.length > 0) {
+      startTimer();
+    }
+    if (cleanWord.length === 0) {
+      typingInput.value = "";
+      return;
+    }
+    advanceWord(cleanWord);
+    return;
+  }
+
+  if (!isTestRunning && raw.length > 0) {
     startTimer();
   }
 
   const target = words[currentWordIndex];
-  if (typed.length > previousTypedLength) {
-    for (let i = previousTypedLength; i < typed.length; i++) {
+  if (raw.length > previousTypedLength) {
+    for (let i = previousTypedLength; i < raw.length; i++) {
       totalKeystrokes += 1;
-      if (i < target.length && typed[i] === target[i]) {
+      if (i < target.length && raw[i] === target[i]) {
         correctKeystrokes += 1;
       } else if (i < target.length) {
         recordMistypedKey(target[i]);
       } else {
-        recordMistypedKey(" "); // expected Space, typed extra letter
+        recordMistypedKey(" ");
       }
     }
   }
 
-  previousTypedLength = typed.length;
-  wordInputs[currentWordIndex] = typed;
+  previousTypedLength = raw.length;
+  wordInputs[currentWordIndex] = raw;
   renderWord(currentWordIndex);
   scrollToCurrentWord();
 }
@@ -682,7 +679,6 @@ function resetTest() {
   totalKeystrokes = 0;
   correctKeystrokes = 0;
   mistypedKeys = {};
-  mistypedKeysEl.innerHTML = '<span class="mistyped-empty">—</span>';
 
   timeLeft = selectedDuration;
   timerEl.textContent = `${timeLeft}s`;
@@ -691,6 +687,7 @@ function resetTest() {
   accuracyEl.textContent = "0%";
   correctCharsEl.textContent = "0";
   incorrectCharsEl.textContent = "0";
+  mistypedKeysEl.innerHTML = '<span class="mistyped-empty">—</span>';
 
   typingArea.classList.remove("paused");
   typingInput.disabled = false;
@@ -698,7 +695,10 @@ function resetTest() {
   currentPassage = getRandomPassage();
   renderPassage(currentPassage);
   passageEl.scrollTop = 0;
-  typingInput.focus();
+
+  if (!isTouchDevice) {
+    typingInput.focus();
+  }
 }
 
 function selectMode(clickedBtn) {
@@ -709,7 +709,6 @@ function selectMode(clickedBtn) {
   resetTest();
 }
 
-// Block pasting into the typing input
 typingInput.addEventListener("paste", (event) => {
   event.preventDefault();
 });
@@ -717,15 +716,13 @@ typingInput.addEventListener("paste", (event) => {
 typingInput.addEventListener("keydown", handleKeyDown);
 typingInput.addEventListener("input", handleInput);
 
-// Pause when clicking away from the typing input; resume on refocus
 typingInput.addEventListener("blur", () => {
   if (isTestRunning && !isTestFinished) {
     pauseTimer();
     return;
   }
 
-  // Before typing starts, keep the hidden input ready on the Test view
-  if (!isTestFinished && !testView.classList.contains("hidden")) {
+  if (!isTouchDevice && !isTestFinished && !testView.classList.contains("hidden")) {
     setTimeout(() => {
       if (!isTestRunning && !isTestFinished && !testView.classList.contains("hidden")) {
         typingInput.focus();
@@ -733,46 +730,32 @@ typingInput.addEventListener("blur", () => {
     }, 0);
   }
 });
+
 typingInput.addEventListener("focus", () => {
   if (isTestRunning && isPaused && !isTestFinished) {
     startTimer();
   }
 });
 
-// Clicking anywhere inside the typing area focuses the hidden input
 typingArea.addEventListener("click", () => {
   if (!isTestFinished) {
     typingInput.focus();
   }
 });
 
-// Mode selection (15s, 30s, 60s)
 modeButtons.forEach((btn) => {
   btn.addEventListener("click", () => selectMode(btn));
 });
 
-// Restart and view switching
 restartBtn.addEventListener("click", resetTest);
+clearHistoryBtn.addEventListener("click", clearHistory);
 navTestBtn.addEventListener("click", () => showView("test"));
 navResultsBtn.addEventListener("click", () => showView("results"));
 newTestBtn.addEventListener("click", () => {
   showView("test");
   resetTest();
 });
-clearHistoryBtn.addEventListener("click", clearHistory);
 
-// Initialize on page load
-// Initialize on page load
-testHistory = loadHistory();
-renderHistory();
-
-lastPassageIndex = loadLastPassageIndex();
-currentPassage = getRandomPassage();
-renderPassage(currentPassage);
-
-showView(loadActiveView());
-
-// Global quick-restart shortcuts (Tab or Esc)
 document.addEventListener("keydown", (event) => {
   if (event.key === "Tab" || event.key === "Escape") {
     event.preventDefault();
@@ -780,3 +763,12 @@ document.addEventListener("keydown", (event) => {
     resetTest();
   }
 });
+
+// Initialize on page load
+testHistory = loadHistory();
+renderHistory();
+
+currentPassage = getRandomPassage();
+renderPassage(currentPassage);
+
+showView(loadActiveView());

@@ -209,15 +209,21 @@ body {
   gap: 1rem;
   position: relative;
   cursor: text;
-  border: 1px solid transparent;
 }
 
 .typing-input {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  pointer-events: none;
-  width: 0;
-  height: 0;
+  font-size: 16px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  z-index: 2;
 }
 
 .typing-input:focus {
