@@ -7,6 +7,9 @@ const PASSAGES = [
   "Clear communication matters just as much as writing working code when collaborating with other developers. Writing concise commit messages, explaining why a change is needed rather than just what changed, and asking focused questions when blocked all save hours of confusion across a team. During debugging, resist the urge to change three things at once and hope the error disappears. Instead, read the full error message, isolate the exact line where state diverges from your expectations, test the smallest possible fix, and verify the behavior on realistic edge cases before moving forward."
 ];
 
+const STORAGE_KEY = "typing_speed_test_history";
+const clearHistoryBtn = document.getElementById("clear-history-btn");
+
 const passageEl = document.getElementById("passage");
 const typingArea = document.querySelector(".typing-area");
 const typingInput = document.getElementById("typing-input");
@@ -201,6 +204,45 @@ function formatMistypedKeys(entries) {
   return entries.map(([key, count]) => `${key} (${count})`).join(", ");
 }
 
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.filter(
+      (item) =>
+        item &&
+        typeof item.wpm === "number" &&
+        typeof item.accuracy === "number" &&
+        typeof item.mode === "number" &&
+        typeof item.date === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(testHistory));
+  } catch {
+    // Ignore storage quota or privacy-mode errors so the app keeps working
+  }
+}
+
+function clearHistory() {
+  testHistory = [];
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  renderHistory();
+}
+
 function renderHistory() {
   if (testHistory.length === 0) {
     bestWpmEl.textContent = "0";
@@ -292,6 +334,7 @@ function calculateResults() {
   };
 
   testHistory.unshift(entry); // newest test at the top
+  saveHistory();
   renderHistory();
 }
 
@@ -506,8 +549,11 @@ newTestBtn.addEventListener("click", () => {
   showView("test");
   resetTest();
 });
+clearHistoryBtn.addEventListener("click", clearHistory);
 
 // Initialize on page load
 currentPassage = getRandomPassage();
 renderPassage(currentPassage);
+testHistory = loadHistory();
+renderHistory();
 typingInput.focus();
