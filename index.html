@@ -40,6 +40,7 @@
               <option value="english">English</option>
               <option value="hinglish">Hinglish</option>
               <option value="code">Code (C++/JS)</option>
+              <option value="custom">Custom Text</option>
             </select>
           </div>
 
@@ -56,7 +57,16 @@
               <span class="metric-num" id="live-acc">100%</span>
               <span class="metric-label">acc</span>
             </div>
+            <div class="metric">
+              <span class="metric-num streak-num" id="live-streak">0</span>
+              <span class="metric-label">streak</span>
+            </div>
           </div>
+        </div>
+
+        <div id="custom-box" class="custom-box hidden">
+          <textarea id="custom-input" placeholder="Paste your own paragraph, notes, or code here..."></textarea>
+          <button id="apply-custom-btn" type="button">Use This Text</button>
         </div>
 
         <div class="progress-track">
@@ -75,9 +85,7 @@
 
         <div id="typing-area" class="typing-area" tabindex="0">
           <p class="focus-note" id="focus-note">Click here or start typing...</p>
-          <div id="text-display" class="text-display">
-            <span class="char correct">t</span><span class="char correct">h</span><span class="char correct">e</span><span class="char"> </span><span class="char correct">q</span><span class="char wrong">u</span><span class="char current">i</span><span class="char">c</span><span class="char">k</span><span class="char"> </span><span class="char">b</span><span class="char">r</span><span class="char">o</span><span class="char">w</span><span class="char">n</span><span class="char"> </span><span class="char">f</span><span class="char">o</span><span class="char">x</span><span class="char"> </span><span class="char">j</span><span class="char">u</span><span class="char">m</span><span class="char">p</span><span class="char">s</span><span class="char"> </span><span class="char">o</span><span class="char">v</span><span class="char">e</span><span class="char">r</span><span class="char"> </span><span class="char">t</span><span class="char">h</span><span class="char">e</span><span class="char"> </span><span class="char">l</span><span class="char">a</span><span class="char">z</span><span class="char">y</span><span class="char"> </span><span class="char">d</span><span class="char">o</span><span class="char">g</span>
-          </div>
+          <div id="text-display" class="text-display"></div>
         </div>
 
         <div class="arena-footer">
@@ -118,9 +126,7 @@
       <div class="side-block">
         <h2>Problem Keys</h2>
         <div id="missed-keys" class="key-list">
-          <span class="keycap">u</span>
-          <span class="keycap">r</span>
-          <span class="keycap">e</span>
+          <span style="color: var(--muted); font-size: 13px;">No errors</span>
         </div>
       </div>
 
@@ -130,8 +136,32 @@
           <canvas id="history-chart"></canvas>
         </div>
       </div>
+
+      <div class="side-block">
+        <div class="history-header">
+          <h2>Recent Tests</h2>
+          <button id="clear-history-btn" class="tip-btn" type="button">Clear</button>
+        </div>
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>WPM</th>
+              <th>Acc</th>
+              <th>Max Streak</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr>
+              <td colspan="4" class="empty-history">No tests yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </aside>
   </main>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="script.js"></script>
 </body>
+</html>
