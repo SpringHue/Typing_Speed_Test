@@ -1,21 +1,24 @@
-# TYPING SPEED TEST ⌨️
-A Tinkering Labs Initiative ❄️
-# Detailed Description
-Build a **Monkeytype-style typing trainer** using **HTML, CSS, and JavaScript**. A passage of text appears on screen; as you type, each character turns green or red instantly, a timer counts down, and at the end the app displays your **words per minute (WPM)**, **accuracy**, and the **keys you mistyped most often**. Past results are saved in the browser so users can track their improvement over time.
+# KeyForge — Speed & Precision Lab
 
-Because it runs entirely in the browser with no backend or database setup required, every change you make is visible on screen immediately—making it an ideal first web project.
-# Roadmap
-- **Week 1 — Static Layout & Styling**
-    - Build the static layout with the text passage, typing area, timer, and results panel, styled cleanly with CSS (Flexbox + CSS variables).
-- **Week 2 — Live Typing Feedback & Modes**
-    - Implement live typing feedback (each character marked correct or incorrect as you type, with a moving cursor) and **15, 30, and 60-second** test modes.
-- **Week 3 — WPM, Accuracy & Random Passages**
-    - Add accurate WPM and accuracy calculations, random passages from a word list, and quick restart with a key press.
-- **Week 4 —Deployment**
-    - Deploy online
-# Instructions
-1. Clone the repository
-2. Work in branches only
-3. Add relevant commit messages in stages only
-4. Don't let AI use you
-5. Create Fun and have it. Good Luck!! 
+A clean, responsive, and feature-rich typing speed web application built with **HTML5, CSS3, Vanilla JavaScript, and Chart.js**.
+
+🔗 **Live Demo:** https://yashg223.github.io/Typing_Speed_Test/
+
+## ✨ Features
+- **Timed Sprint Mode:** 15s, 30s, and 60s sprints with real-time WPM, Accuracy, and Streak counter.
+- **Weak-Key Drill Mode:** Automatically builds custom word pools targeting your most missed keys.
+- **2P Duel Mode:** Same-screen head-to-head race on an identical passage with weighted scoring (`WPM × Accuracy`).
+- **Custom Text & Languages:** Switch between English, Hinglish, Code (C++/JS), or paste your own custom paragraph.
+- **Live Ghost Caret:** Race against a dashed orange pacer running at your Personal Best WPM.
+- **Analytics & Persistence:** Real-time Speed Trend graph (`Chart.js`), Problem Keys heatmap badges, Personal Best tracking, and **Recent Tests** history (last 5 sessions) saved via `localStorage`.
+- **Dark / Light Theme:** Instant theme toggle with keyboard shortcut (`Tab + Enter` to reset).
+
+## 🛠️ Tech Stack
+- **Frontend:** HTML5, CSS3 (Grid, Flexbox, CSS Variables)
+- **Logic:** Vanilla JavaScript (`localStorage`, DOM Events, Intervals)
+- **Data Visualization:** Chart.js
+
+## 🚀 How to Run Locally
+1. Clone this repository:
+   ```bash
+   git clone [https://github.com/yashg223/Typing_Speed_Test.git](https://github.com/yashg223/Typing_Speed_Test.git)
