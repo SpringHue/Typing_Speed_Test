@@ -170,6 +170,8 @@ const resultsView = document.getElementById("results-view");
 const navTestBtn = document.getElementById("nav-test-btn");
 const navResultsBtn = document.getElementById("nav-results-btn");
 const newTestBtn = document.getElementById("new-test-btn");
+const THEME_KEY = "typing_speed_test_theme";
+const themeToggleBtn = document.getElementById("theme-toggle-btn");
 
 const wpmEl = document.getElementById("wpm");
 const accuracyEl = document.getElementById("accuracy");
@@ -215,6 +217,26 @@ function loadActiveView() {
 function saveActiveView(viewName) {
   try {
     localStorage.setItem(ACTIVE_VIEW_KEY, viewName);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+function applyTheme(theme) {
+  const isLight = theme === "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  themeToggleBtn.textContent = isLight ? "Dark" : "Light";
+
+  try {
+    localStorage.setItem(THEME_KEY, theme);
   } catch {
     // Ignore storage errors
   }
@@ -755,6 +777,10 @@ newTestBtn.addEventListener("click", () => {
   showView("test");
   resetTest();
 });
+themeToggleBtn.addEventListener("click", () => {
+  const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
+  applyTheme(currentTheme === "light" ? "dark" : "light");
+});
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Tab" || event.key === "Escape") {
@@ -772,3 +798,4 @@ currentPassage = getRandomPassage();
 renderPassage(currentPassage);
 
 showView(loadActiveView());
+applyTheme(loadTheme());
