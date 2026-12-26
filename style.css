@@ -453,6 +453,17 @@ body {
   color: var(--accent);
 }
 
+/* Progress Chart */
+.chart-wrapper {
+  position: relative;
+  height: 260px;
+  width: 100%;
+}
+
+.chart-wrapper.hidden {
+  display: none;
+}
+
 /* Responsive adjustments */
 @media (max-width: 600px) {
   .controls {

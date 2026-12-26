@@ -183,7 +183,11 @@ const bestWpmEl = document.getElementById("best-wpm");
 const avgWpmEl = document.getElementById("avg-wpm");
 const avgAccuracyEl = document.getElementById("avg-accuracy");
 const clearHistoryBtn = document.getElementById("clear-history-btn");
+const chartCanvas = document.getElementById("progress-chart");
+const chartWrapper = document.querySelector(".chart-wrapper");
+const chartEmptyEl = document.getElementById("chart-empty");
 
+let progressChart = null;
 let words = [];
 let wordEls = [];
 let wordInputs = [];
@@ -240,6 +244,7 @@ function applyTheme(theme) {
   } catch {
     // Ignore storage errors
   }
+  renderProgressChart();
 }
 
 function showView(viewName) {
@@ -451,12 +456,107 @@ function clearHistory() {
   renderHistory();
 }
 
+function renderProgressChart() {
+  if (typeof Chart === "undefined" || !chartCanvas) return;
+
+  if (testHistory.length === 0) {
+    chartEmptyEl.style.display = "block";
+    chartWrapper.classList.add("hidden");
+    if (progressChart) {
+      progressChart.destroy();
+      progressChart = null;
+    }
+    return;
+  }
+
+  chartEmptyEl.style.display = "none";
+  chartWrapper.classList.remove("hidden");
+
+  const styles = getComputedStyle(document.documentElement);
+  const accentColor = styles.getPropertyValue("--accent").trim();
+  const textColor = styles.getPropertyValue("--text-muted").trim();
+  const gridColor = styles.getPropertyValue("--border-color").trim();
+  const accuracyColor = "#4ade80";
+
+  // Plot oldest -> newest (left -> right)
+  const ordered = [...testHistory].reverse();
+  const labels = ordered.map((item, idx) => `#${idx + 1} (${item.mode}s)`);
+  const wpmData = ordered.map((item) => item.wpm);
+  const accuracyData = ordered.map((item) => item.accuracy);
+
+  if (progressChart) {
+    progressChart.destroy();
+  }
+
+  progressChart = new Chart(chartCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        {
+          label: "WPM",
+          data: wpmData,
+          borderColor: accentColor,
+          backgroundColor: accentColor,
+          tension: 0.3,
+          yAxisID: "yWpm",
+          pointRadius: 4
+        },
+        {
+          label: "Accuracy (%)",
+          data: accuracyData,
+          borderColor: accuracyColor,
+          backgroundColor: accuracyColor,
+          borderDash: [5, 5],
+          tension: 0.3,
+          yAxisID: "yAcc",
+          pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: {
+          labels: { color: textColor }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: textColor },
+          grid: { color: gridColor }
+        },
+        yWpm: {
+          type: "linear",
+          position: "left",
+          beginAtZero: true,
+          title: { display: true, text: "WPM", color: accentColor },
+          ticks: { color: textColor },
+          grid: { color: gridColor }
+        },
+        yAcc: {
+          type: "linear",
+          position: "right",
+          min: 0,
+          max: 100,
+          title: { display: true, text: "Accuracy %", color: accuracyColor },
+          ticks: { color: textColor },
+          grid: { drawOnChartArea: false }
+        }
+      }
+    }
+  });
+}
+
 function renderHistory() {
   if (testHistory.length === 0) {
     bestWpmEl.textContent = "0";
     avgWpmEl.textContent = "0";
     avgAccuracyEl.textContent = "0%";
     historyListEl.innerHTML = '<li class="history-empty">No tests completed yet.</li>';
+    renderProgressChart();
     return;
   }
 
@@ -484,6 +584,7 @@ function renderHistory() {
     `;
     historyListEl.appendChild(li);
   }
+  renderProgressChart();
 }
 
 function calculateResults() {

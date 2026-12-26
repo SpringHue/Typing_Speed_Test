@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Typing Speed Test</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -82,6 +83,14 @@
           <div id="mistyped-keys" class="mistyped-list">
             <span class="mistyped-empty">—</span>
           </div>
+        </div>
+      </section>
+
+      <section class="history chart-card" aria-label="Progress chart">
+        <h2>Progress Over Time</h2>
+        <p id="chart-empty" class="history-empty">Complete a test to see your progress chart.</p>
+        <div class="chart-wrapper">
+          <canvas id="progress-chart"></canvas>
         </div>
       </section>
 
