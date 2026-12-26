@@ -186,6 +186,14 @@ const clearHistoryBtn = document.getElementById("clear-history-btn");
 const chartCanvas = document.getElementById("progress-chart");
 const chartWrapper = document.querySelector(".chart-wrapper");
 const chartEmptyEl = document.getElementById("chart-empty");
+const HEATMAP_KEY = "typing_speed_test_heatmap";
+const HEATMAP_ROWS = [
+  ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+  ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+  ["z", "x", "c", "v", "b", "n", "m"],
+  ["Space"]
+];
+const heatmapEl = document.getElementById("keyboard-heatmap");
 
 let progressChart = null;
 let words = [];
@@ -208,6 +216,7 @@ let correctKeystrokes = 0;
 let mistypedKeys = {};
 let testHistory = [];
 let currentPassage = "";
+let allTimeMistypedKeys = {};
 
 function loadActiveView() {
   try {
@@ -381,8 +390,9 @@ function pauseTimer() {
 }
 
 function recordMistypedKey(expectedChar) {
-  const key = expectedChar === " " ? "Space" : expectedChar;
+  const key = expectedChar === " " ? "Space" : expectedChar.toLowerCase();
   mistypedKeys[key] = (mistypedKeys[key] || 0) + 1;
+  allTimeMistypedKeys[key] = (allTimeMistypedKeys[key] || 0) + 1;
 }
 
 function getTopMistypedKeys(limit = 5) {
@@ -417,6 +427,74 @@ function renderMistypedKeys(entries) {
   }
 }
 
+function loadHeatmap() {
+  try {
+    const raw = localStorage.getItem(HEATMAP_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveHeatmap() {
+  try {
+    localStorage.setItem(HEATMAP_KEY, JSON.stringify(allTimeMistypedKeys));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function renderHeatmap() {
+  if (!heatmapEl) return;
+
+  const counts = Object.values(allTimeMistypedKeys);
+  const maxCount = counts.length > 0 ? Math.max(...counts) : 0;
+
+  heatmapEl.innerHTML = "";
+
+  for (const row of HEATMAP_ROWS) {
+    const rowEl = document.createElement("div");
+    rowEl.classList.add("heatmap-row");
+
+    for (const key of row) {
+      const count = allTimeMistypedKeys[key] || 0;
+      const keyEl = document.createElement("div");
+      keyEl.classList.add("heatmap-key");
+      if (key === "Space") keyEl.classList.add("space-key");
+
+      keyEl.title = `${key === "Space" ? "Space" : key.toUpperCase()}: ${count} miss${count === 1 ? "" : "es"}`;
+
+      if (count > 0 && maxCount > 0) {
+        const intensity = count / maxCount;
+        const alpha = 0.18 + intensity * 0.67;
+        keyEl.style.backgroundColor = `rgba(248, 113, 113, ${alpha.toFixed(2)})`;
+        keyEl.style.borderColor = "rgba(248, 113, 113, 0.9)";
+        if (intensity >= 0.45) {
+          keyEl.classList.add("hot");
+          keyEl.style.color = "#ffffff";
+        }
+      }
+
+      const labelEl = document.createElement("span");
+      labelEl.textContent = key === "Space" ? "Space" : key.toUpperCase();
+      keyEl.appendChild(labelEl);
+
+      if (count > 0) {
+        const countEl = document.createElement("span");
+        countEl.classList.add("key-count");
+        countEl.textContent = count;
+        keyEl.appendChild(countEl);
+      }
+
+      rowEl.appendChild(keyEl);
+    }
+
+    heatmapEl.appendChild(rowEl);
+  }
+}
+
 function loadHistory() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -448,6 +526,13 @@ function saveHistory() {
 
 function clearHistory() {
   testHistory = [];
+  allTimeMistypedKeys = {};
+  try {
+    localStorage.removeItem(HEATMAP_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  renderHeatmap();
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -643,6 +728,8 @@ function calculateResults() {
 
   testHistory.unshift(entry);
   saveHistory();
+  saveHeatmap();
+  renderHeatmap();
   renderHistory();
 }
 
@@ -894,6 +981,8 @@ document.addEventListener("keydown", (event) => {
 // Initialize on page load
 testHistory = loadHistory();
 renderHistory();
+allTimeMistypedKeys = loadHeatmap();
+renderHeatmap();
 
 currentPassage = getRandomPassage();
 renderPassage(currentPassage);

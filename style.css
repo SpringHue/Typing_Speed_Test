@@ -464,6 +464,52 @@ body {
   display: none;
 }
 
+/* Keyboard Heatmap */
+.keyboard-heatmap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.heatmap-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.heatmap-key {
+  min-width: 2.3rem;
+  height: 2.5rem;
+  padding: 0 0.4rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  position: relative;
+}
+
+.heatmap-key.space-key {
+  width: min(260px, 60%);
+}
+
+.heatmap-key .key-count {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.heatmap-key.hot .key-count {
+  color: #ffffff;
+}
+
 /* Responsive adjustments */
 @media (max-width: 600px) {
   .controls {
@@ -481,5 +527,16 @@ body {
     right: 0.75rem;
     padding: 0.3rem 0.7rem;
     font-size: 0.8rem;
+  }
+
+  .heatmap-row {
+    gap: 0.25rem;
+  }
+
+  .heatmap-key {
+    min-width: 1.7rem;
+    height: 2.2rem;
+    font-size: 0.75rem;
+    padding: 0 0.2rem;
   }
 }
